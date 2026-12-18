@@ -4,7 +4,7 @@
    ========================================================== */
 
 // Change this if your API runs elsewhere.
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://mental-health-score-predictor-p7fp.onrender.com";
 // Assumed output scale of the model; adjust to match your training target.
 const SCORE_MAX = 10;
 
