@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Time & Wellbeing Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How does your screen time shape your wellbeing?</h1>
+    <p>Describe a typical day. The model estimates a mental health score from your social media habits, sleep, study and activity.</p>
+  </header>
+
+  <div class="layout">
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="Age">Age</label>
+            <input type="number" id="Age" name="Age" min="10" max="100" value="20" required>
+          </div>
+          <div class="field">
+            <label for="Gender">Gender</label>
+            <select id="Gender" name="Gender">
+              <option>Male</option><option>Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="Country">Country</label>
+            <select id="Country" name="Country">
+              <option>India</option><option>USA</option><option>Canada</option><option>Australia</option>
+              <option>UK</option><option>Germany</option><option>Mexico</option><option>Turkey</option>
+              <option>France</option><option value="Other">Other (any other country)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="Academic_Level">Academic level</label>
+            <select id="Academic_Level" name="Academic_Level">
+              <option>High School</option><option selected>Undergraduate</option><option>Graduate</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Social media</legend>
+        <div class="grid2">
+          <div class="field">
+            <label for="Most_Used_Platform">Most used platform</label>
+            <select id="Most_Used_Platform" name="Most_Used_Platform">
+              <option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>Snapchat</option>
+              <option>Twitter</option><option>YouTube</option><option>TikTok</option><option>LINE</option>
+              <option>KakaoTalk</option><option>VKontakte</option><option>WhatsApp</option><option>WeChat</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="Purpose_Of_Use">Main purpose</label>
+            <select id="Purpose_Of_Use" name="Purpose_Of_Use">
+              <option>Entertainment</option><option>Networking</option><option>Education</option><option>News</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:16px">
+          <label for="Daily_Unlocks">Phone unlocks per day <span class="hint">(a rough guess is fine)</span></label>
+          <input type="number" id="Daily_Unlocks" name="Daily_Unlocks" min="0" step="1" value="60" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>A typical day, in hours</legend>
+        <div class="slider" style="--c: var(--social)">
+          <div class="slider-head"><label for="Avg_Daily_Usage_Hour"><i class="dot" style="background:var(--social)"></i>Social media</label><output for="Avg_Daily_Usage_Hour"></output></div>
+          <input type="range" id="Avg_Daily_Usage_Hour" name="Avg_Daily_Usage_Hour" min="0" max="24" step="0.5" value="4" data-seg="social">
+        </div>
+        <div class="slider" style="--c: var(--study)">
+          <div class="slider-head"><label for="Study_Hours"><i class="dot" style="background:var(--study)"></i>Study</label><output for="Study_Hours"></output></div>
+          <input type="range" id="Study_Hours" name="Study_Hours" min="0" max="24" step="0.5" value="4" data-seg="study">
+        </div>
+        <div class="slider" style="--c: var(--move)">
+          <div class="slider-head"><label for="Physical_Activity_Hours"><i class="dot" style="background:var(--move)"></i>Physical activity</label><output for="Physical_Activity_Hours"></output></div>
+          <input type="range" id="Physical_Activity_Hours" name="Physical_Activity_Hours" min="0" max="24" step="0.5" value="1" data-seg="move">
+        </div>
+        <div class="slider" style="--c: var(--sleep)">
+          <div class="slider-head"><label for="Sleep_Hours_Per_Night"><i class="dot" style="background:var(--sleep)"></i>Sleep</label><output for="Sleep_Hours_Per_Night"></output></div>
+          <input type="range" id="Sleep_Hours_Per_Night" name="Sleep_Hours_Per_Night" min="0" max="24" step="0.5" value="7" data-seg="sleep">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Stress level</legend>
+        <div class="seg" role="radiogroup" aria-label="Stress level">
+          <label><input type="radio" name="Stress_Level" value="Low"><span>Low</span></label>
+          <label><input type="radio" name="Stress_Level" value="Medium" checked><span>Medium</span></label>
+          <label><input type="radio" name="Stress_Level" value="High"><span>High</span></label>
+          <label><input type="radio" name="Stress_Level" value="Very High"><span>Very high</span></label>
+        </div>
+      </fieldset>
+
+      <button class="primary" id="submit" type="submit">Predict my score</button>
+    </form>
+
+    <aside>
+      <section class="panel" aria-labelledby="day-title">
+        <h2 id="day-title">Your 24 hours</h2>
+        <p class="sub">Updates as you move the sliders.</p>
+        <div class="day" id="day" role="img" aria-label="Breakdown of a 24-hour day"></div>
+        <ul class="legend" id="legend"></ul>
+        <p class="warn" id="overflow" hidden>These add up to more than 24 hours. Lower one of them to continue.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="res-title" aria-live="polite">
+        <h2 id="res-title">Predicted score</h2>
+        <p class="empty" id="empty">Fill in your day and press Predict.</p>
+        <div class="gauge-wrap" id="result" hidden>
+          <svg class="gauge" viewBox="0 0 220 125" aria-hidden="true">
+            <path class="track" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke-width="16" stroke-linecap="round"/>
+            <path class="bar" id="bar" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke-width="16" stroke-linecap="round"/>
+          </svg>
+          <p class="score"><span id="scoreNum">0</span><small> / 10</small></p>
+          <p class="verdict" id="verdict"></p>
+        </div>
+        <div class="error" id="error" hidden></div>
+        <p class="disclaimer">This is a statistical estimate from a student survey dataset, not a diagnosis. If you're struggling, talk to someone you trust or a mental health professional.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="script.js" defer></script>
+</body>
+</html>
