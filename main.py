@@ -10,29 +10,29 @@ top_countries = ["Other", "India", "USA", "Canada", "Australia",
                 "UK", "Germany", "Mexico", "Turkey", "France"]
 
 app = FastAPI()
+
+# Adding a middleware to connect frontend with backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"], )
+
 # 1. Input Pydantic Model
 class StudentData(BaseModel):
-    Age: int = Field(..., ge=10, le=100)
-    Gender: Literal["Male", "Female"]
-    Country: str
-    Academic_Level: Literal["Undergraduate", "Graduate", "High School"]
-    Most_Used_Platform: Literal[
-        "Facebook", "LinkedIn", "Instagram", "Snapchat",
-        "Twitter", "YouTube", "TikTok", "LINE",
-        "KakaoTalk", "VKontakte", "WhatsApp", "WeChat"  ]
-    Purpose_Of_Use: Literal[
-        "Networking", "Education", "Entertainment", "News"]
-    Avg_Daily_Usage_Hour: float = Field(..., ge=0, le=24)
-    Daily_Unlocks: int = Field(..., ge=0)
-    Study_Hours: float = Field(..., ge=0, le=24)
-    Physical_Activity_Hours: float = Field(..., ge=0, le=24)
-    Sleep_Hours_Per_Night: float = Field(..., ge=0, le=24)
-    Stress_Level: Literal["Medium", "Low", "Very High", "High"]
+    Age                      : int = Field(..., ge=10, le=100)
+    Gender                   : Literal["Male", "Female"]
+    Country                  : str
+    Academic_Level           : Literal["Undergraduate", "Graduate", "High School"]
+    Most_Used_Platform       : Literal["Facebook", "LinkedIn", "Instagram", "Snapchat","Twitter", "YouTube", "TikTok", "LINE",
+                                       "KakaoTalk", "VKontakte", "WhatsApp", "WeChat"  ]
+    Purpose_Of_Use           : Literal["Networking", "Education", "Entertainment", "News"]
+    Avg_Daily_Usage_Hour     : float = Field(..., ge=0, le=24)
+    Daily_Unlocks            : int = Field(..., ge=0)
+    Study_Hours              : float = Field(..., ge=0, le=24)
+    Physical_Activity_Hours  : float = Field(..., ge=0, le=24)
+    Sleep_Hours_Per_Night    : float = Field(..., ge=0, le=24)
+    Stress_Level             : Literal["Medium", "Low", "Very High", "High"]
 
 # 2. Prediction Response Model
 class PredictionResponse(BaseModel):
@@ -62,8 +62,6 @@ def predict(data: StudentData):
         "Stress_Level": data.Stress_Level,
         "Grouped_country": country_group
     }])
-    prediction = model.predict(input_row)[0]
 
-    return PredictionResponse(
-        predicted_mental_health_score=round(float(prediction), 2)
-    )
+    prediction = model.predict(input_row)[0]
+    return PredictionResponse( predicted_mental_health_score=round(float(prediction), 2))
